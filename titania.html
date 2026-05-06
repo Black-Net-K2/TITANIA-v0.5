@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TITANIA v0.4</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="titania.css">
+</head>
+<body>
+
+<nav>
+  <button class="back-btn" id="back-btn" onclick="goHome()">
+    <span class="back-arrow">←</span>Inicio
+  </button>
+  <div class="logo">TITANIA</div>
+  <div class="dot"></div>
+  <span class="vtag">v0.4 · Context-Aware</span>
+  <span class="mem-badge" id="mem-btn" onclick="toggleMem()">0 análisis</span>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="scr on">
+  <div style="padding:32px 18px 60px;max-width:580px;margin:0 auto">
+    <div class="ey">Co-Arquitecto de IA · Multi-Repo · Con Memoria</div>
+    <h1 class="htitle">Analiza hasta<br><em>15 repos a la vez.</em></h1>
+    <div class="fbadge"><span style="color:var(--grn)">●</span> Sin API Key · Simultáneo · Aprende con cada análisis</div>
+    <p class="hsub">Introduce de 1 a 15 repositorios públicos de GitHub para analizarlos en paralelo. Titania detecta deuda técnica, compara proyectos y aprende con cada análisis.</p>
+
+    <!-- CANTIDAD DE REPOS -->
+    <div class="count-card">
+      <span class="flbl">¿Cuántos repositorios analizar simultáneamente?</span>
+      <div class="count-row">
+        <button class="cnt-btn" onclick="setCount(-1)">−</button>
+        <div class="cnt-display" id="cnt-display">1</div>
+        <button class="cnt-btn" onclick="setCount(1)">+</button>
+      </div>
+      <div class="cnt-label">Acceso rápido:</div>
+      <div class="cnt-presets">
+        <button class="cnt-preset active" onclick="setCountTo(1)">1</button>
+        <button class="cnt-preset" onclick="setCountTo(3)">3</button>
+        <button class="cnt-preset" onclick="setCountTo(5)">5</button>
+        <button class="cnt-preset" onclick="setCountTo(10)">10</button>
+        <button class="cnt-preset" onclick="setCountTo(15)">15 máx</button>
+      </div>
+    </div>
+
+    <!-- INPUTS DINÁMICOS -->
+    <div class="fcard" id="repo-inputs-card">
+      <span class="flbl" id="repos-label">Repositorio GitHub</span>
+      <div id="repo-inputs"></div>
+      <div class="fhint">Solo repositorios públicos · Ej: https://github.com/pallets/flask</div>
+      <div class="ferr" id="ferr"></div>
+      <button class="gbtn" id="gbtn" onclick="start()">Analizar 1 Repositorio →</button>
+    </div>
+
+    <div class="istrip">
+      <strong>Análisis Simultáneo · Sin API · Aprende localmente</strong>
+      Titania analiza múltiples repos en paralelo, guarda cada resultado y aprende patrones con el tiempo. Todo en tu dispositivo, sin enviar datos a ningún servidor.
+    </div>
+  </div>
+</div>
+
+<!-- MEMORY PANEL -->
+<div id="mem-panel" class="scr">
+  <div style="padding:28px 18px 60px;max-width:640px;margin:0 auto">
+    <div class="mp-head">
+      <div class="mp-title">Memoria</div>
+      <button class="btn-clear" onclick="clearMemory()">Borrar todo</button>
+    </div>
+    <div class="mp-stats" id="mp-stats"></div>
+
+    <!-- LEARNING CHART -->
+    <div class="chart-section" id="score-chart-section" style="display:none">
+      <div class="chart-head">
+        <span class="chart-lbl">Evolución del Score de Salud</span>
+        <span class="chart-trend" id="trend-badge"></span>
+      </div>
+      <div class="chart-body">
+        <div id="score-chart-svg"></div>
+      </div>
+    </div>
+
+    <!-- LANGUAGE FREQUENCY CHART -->
+    <div class="chart-section" id="lang-chart-section" style="display:none">
+      <div class="chart-head">
+        <span class="chart-lbl">Lenguajes Más Frecuentes</span>
+      </div>
+      <div class="chart-body" id="lang-chart-body"></div>
+    </div>
+
+    <div class="mp-insight" id="mp-insight" style="display:none"></div>
+    <div id="mem-list"></div>
+    <button class="btn-new" style="margin-top:16px" onclick="toggleMem()">← Volver</button>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="load" class="scr">
+  <div style="padding:60px 18px 60px;max-width:560px;margin:0 auto">
+    <div class="load-header">
+      <div class="ring"></div>
+      <div class="llbl" id="load-title">Analizando</div>
+      <div class="lstep" id="lstep">Conectando con GitHub...</div>
+    </div>
+
+    <!-- Single repo steps (hidden in multi mode) -->
+    <div id="single-steps"></div>
+
+    <!-- Multi-repo grid -->
+    <div id="multi-load-area" style="display:none">
+      <div class="multi-progress-bar">
+        <div class="multi-progress-fill" id="multi-prog-fill" style="width:0%"></div>
+      </div>
+      <div class="msr-grid" id="msr-grid"></div>
+    </div>
+
+    <!-- Live Learning Display -->
+    <div class="live-learn" id="live-learn" style="display:none">
+      <div class="live-learn-title">
+        <div class="ll-dot"></div>
+        Titania está aprendiendo...
+      </div>
+      <div class="ll-items" id="ll-items"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SINGLE RESULTS -->
+<div id="res" class="scr"></div>
+
+<!-- MULTI RESULTS -->
+<div id="multi-res" class="scr">
+  <div style="padding:24px 18px 60px;max-width:640px;margin:0 auto">
+    <div class="multi-rh fu">
+      <div class="multi-rname" id="multi-rname">Resultados del Análisis</div>
+      <div class="multi-rmeta" id="multi-rmeta"></div>
+    </div>
+    <div class="rank-grid" id="rank-grid"></div>
+    <div class="dl-row">
+      <button class="dbtn" onclick="downloadMultiTXT()">↓ Exportar Comparativa</button>
+      <button class="dbtn" onclick="newAnalysis()">← Nuevo Análisis</button>
+    </div>
+  </div>
+</div>
+
+<footer>TITANIA · Multi-Repo · Context-Aware · v0.4</footer>
+
+<script src="titania.js"></script>
+</body>
+</html>
